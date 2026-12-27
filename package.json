@@ -3,9 +3,11 @@
   "private": true,
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs && node build.mjs && node verify.mjs",
+    "build": "node build.mjs"
   },
   "engines": {
     "node": ">=24"
-  }
+  },
+  "type": "module"
 }

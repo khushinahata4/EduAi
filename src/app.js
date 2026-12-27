@@ -797,16 +797,24 @@ modal.addEventListener("close", () => {
 let account = "",
   displayName = "",
   local = false,
+  cookieAuth = false,
   queue = Promise.resolve();
 async function api(path, method = "GET", body) {
   let r = await fetch("/api/" + path, {
     method,
     body,
-    headers: { "X-Edu": "1", "X-Account": account },
+    headers: {
+      "X-Edu": "1",
+      "X-Edu-Session": sessionStorage.eduToken || "",
+      "X-Account": account,
+    },
   });
   if (r.status === 404 && path === "state") return null;
   if (!r.ok) {
-    if (r.status === 401 && account) location.reload();
+    if (r.status === 401 && account) {
+      sessionStorage.removeItem("eduToken");
+      location.reload();
+    }
     throw Error(
       (await r.json().catch(() => ({}))).error ||
         "Request failed. Reload and try again.",
@@ -824,7 +832,8 @@ async function boot() {
   try {
     let me = await api("me");
     local = me.local;
-    if (!me.user) return login(false);
+    cookieAuth = !!me.cookieAuth;
+    if (!me.user) return login(true);
     account = me.user;
     displayName = me.display || account;
     let state = await api("state");
@@ -852,19 +861,17 @@ function login(signup) {
   main.innerHTML =
     '<section class="panel"><b class="brand">EduAi</b><img alt="" src="hero.png"><h1>' +
     (signup ? "Create your account" : "Sign in to EduAi") +
-    "</h1><p>Open your personal library and ask questions about your PDFs.</p>" +
-    (local
-      ? '<form><label for="user">Username</label><input id="user" autocomplete="username" minlength="3" maxlength="32" required><label for="pwd">Password</label><input type="password" id="pwd" placeholder="At least 12 characters" minlength="12" maxlength="128" required autocomplete="' +
-        (signup ? "new-password" : "current-password") +
-        '"><p class="error"></p><button class="primary">' +
-        (signup ? "Create account" : "Sign in") +
-        "</button></form><br>" +
-        btn(
-          signup ? "Already registered? Sign in" : "Create an account",
-          "login(" + !signup + ")",
-          "link",
-        )
-      : '<a href="/signin-with-chatgpt?return_to=%2F" target="_top">Continue with ChatGPT</a>') +
+    "</h1><p>Upload PDFs, ask questions and keep your notes in your own study library.</p>" +
+    ('<form><label for="user">Username</label><input id="user" placeholder="Choose a username" autocomplete="username" minlength="3" maxlength="32" required><label for="pwd">Password</label><input type="password" id="pwd" placeholder="At least 12 characters" minlength="12" maxlength="128" required autocomplete="' +
+      (signup ? "new-password" : "current-password") +
+      '"><p class="error"></p><button class="primary">' +
+      (signup ? "Create account" : "Sign in") +
+      "</button></form><br>" +
+      btn(
+        signup ? "Already registered? Sign in" : "Create an account",
+        "login(" + !signup + ")",
+        "link",
+      )) +
     "</section>";
   if (local)
     $("form").onsubmit = async (e) => {
@@ -872,11 +879,39 @@ function login(signup) {
       let b = $("form button");
       b.disabled = true;
       try {
-        await api(
+        const name = $("#user").value.trim().toLowerCase();
+        if (!/^[a-z0-9_-]{3,32}$/.test(name))
+          throw Error("Use 3–32 letters, numbers, underscores or hyphens.");
+        let password = $("#pwd").value;
+        if (!cookieAuth) {
+          let enc = new TextEncoder(),
+            secret = await crypto.subtle.importKey(
+              "raw",
+              enc.encode($("#pwd").value),
+              "PBKDF2",
+              false,
+              ["deriveBits"],
+            );
+          let result = await crypto.subtle.deriveBits(
+            {
+              name: "PBKDF2",
+              salt: enc.encode("EduAi-v1/" + name),
+              hash: "SHA-256",
+              iterations: 600000,
+            },
+            secret,
+            256,
+          );
+          password = Array.from(new Uint8Array(result), (n) =>
+            n.toString(16).padStart(2, "0"),
+          ).join("");
+        }
+        let response = await api(
           signup ? "signup" : "login",
           "POST",
-          JSON.stringify({ name: $("#user").value, password: $("#pwd").value }),
+          JSON.stringify({ name, password }),
         );
+        if (response.token) sessionStorage.eduToken = response.token;
         location.reload();
       } catch (err) {
         $(".error").textContent = err.message;
@@ -886,10 +921,12 @@ function login(signup) {
 }
 async function logout() {
   await queue.catch(() => {});
-  if (local) {
+  try {
     await api("logout", "POST");
+  } finally {
+    sessionStorage.removeItem("eduToken");
     location.reload();
-  } else window.open("/signout-with-chatgpt?return_to=%2F", "_top");
+  }
 }
 function chatPanel(d) {
   return (

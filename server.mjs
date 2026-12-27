@@ -49,7 +49,7 @@ createServer(async (req, res) => {
     let user = db
       .prepare("SELECT name FROM sessions WHERE token=? AND expires>?")
       .get(token, Date.now())?.name;
-    if (path === "/api/me") return send(200, { user, local: true });
+    if (path === "/api/me") return send(200, { user, local: true, cookieAuth: true });
     async function body(max) {
       let chunks = [],
         size = 0;

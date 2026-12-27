@@ -599,3 +599,40 @@ button.primary:disabled {
     white-space: nowrap;
   }
 }
+.locked main {
+  padding: 3vh 16px;
+  max-width: 490px;
+}
+.locked .brand {
+  margin: 0 0 14px;
+  color: var(--purple);
+}
+.locked img {
+  height: 124px;
+}
+.locked .panel {
+  padding: 26px 32px;
+}
+.locked button {
+  width: 100%;
+}
+.locked h1 {
+  margin-top: 4px;
+}
+.locked p {
+  font-size: 15px;
+  margin: 9px 0;
+}
+.locked label {
+  margin-top: 14px;
+}
+.locked .error {
+  margin: 14px 0;
+  color: #a41631;
+}
+.locked form + br {
+  display: none;
+}
+.locked .link {
+  margin-top: 10px;
+}
