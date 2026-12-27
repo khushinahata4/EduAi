@@ -547,3 +547,55 @@ a {
     font-size: 13px;
   }
 }
+.locked aside {
+  display: none;
+}
+.locked main {
+  margin: 0 auto;
+  max-width: 560px;
+  padding-top: 7vh;
+}
+.locked .brand {
+  margin: 0 0 20px;
+}
+.locked .panel {
+  padding: 30px;
+}
+.locked img {
+  width: 100%;
+  height: 165px;
+  object-fit: contain;
+  background: #ebe3fc;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+.person div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.person strong {
+  flex: none;
+}
+video {
+  width: 100%;
+  border-radius: 14px;
+}
+#answers p {
+  white-space: pre-wrap;
+}
+textarea {
+  resize: vertical;
+}
+button.primary:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 800px) {
+  .bottom {
+    display: flex;
+    gap: 4px;
+  }
+  .bottom button {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}

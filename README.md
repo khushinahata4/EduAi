@@ -1,37 +1,30 @@
-# Lumen Study
+# EduAi
 
-A browser-based study app that turns academic PDFs into summaries, practice questions and animated revision lessons.
+A personal study library with user accounts, PDF questions, exam practice, quizzes and generated MP4 videos.
 
 ## Run locally
 
-Install Python 3 and run this command from the project root.
+Install Node.js 24 or newer. In the repository root run:
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1 --directory src
+npm start
 ```
 
-Open http://127.0.0.1:8000 in a modern browser. On Windows, use py instead of python if needed. No build or package installation is required. Serve the entire src directory so the PDF.js worker loads correctly.
+Open http://localhost:8000 and select **Create an account**. No npm dependencies or build step are required. The former static Python server cannot provide accounts or storage.
 
-## Study workflow
+## Study
 
-1. Open a sample lesson or upload a PDF and optionally a previous exam paper.
-2. Review the summary and concepts. Local mode extracts sentences and prioritizes terms shared with the exam paper.
-3. Take the quiz and review explanations. Scores persist in browser storage.
-4. Open AI videos for animated captioned lessons. Browser speech synthesis provides optional live narration. Export runs in real time and saves a silent video.
+- Upload a study PDF up to 12 MiB and optionally a previous exam paper. The study PDF and guide are saved. The optional paper is used during generation only.
+- Ask questions above the summary. Without a key, use keyword search to locate passages by page. With Gemini, request explanations, examples or exam answers grounded in the PDF. Check references against the original.
+- Review concepts, practice a quiz and track scores.
+- Open AI videos, choose a material, describe a process and generate a motion clip using Gemini Omni. Download the MP4 before closing the player. No slide fallback.
 
-## Gemini
+## API and data
 
-Enter a personal Gemini API key in Settings before uploading to enable scanned PDF analysis, exam-style questions and AI storyboards. Select a model supporting PDF input and JSON output. Gemini receives selected documents or lesson content. API charges may apply. Check generated answers against your sources.
+In Settings, supply a personal Google Gemini key for AI answers, scanned documents and generated videos. The key stays in page memory until reload or logout. Google receives selected documents, question context or video prompts and concepts. Model access and billing are required for some features. Do not commit keys.
 
-The key stays in page memory until refresh or disconnect. Never commit a key. This personal app calls Google directly from the browser. Use a trusted backend for shared credentials. Guides and attempts are saved locally, without cross-device sync.
+The local Node server binds to loopback. SQLite stores user records, session token hashes, study data and PDFs in eduai.sqlite. Keep this database private and back it up. Each account has its own library. Guide and chat data are limited to 5 MB per account. Avoid editing in multiple tabs at once. There is no account recovery service. This setup is for local use. Use HTTPS, secure cookies, backups and deployment-specific abuse controls before exposing a server to the internet.
 
-## Project structure
+## Development
 
-- src/index.html contains the app shell.
-- src/app.js handles PDF parsing, Gemini calls, study guides, quizzes and Canvas video recording.
-- src/style.css contains the responsive layout.
-- src/licenses.txt includes third-party licenses for bundled fonts, Lucide and PDF.js.
-
-## Smoke test
-
-Run node --check src/app.js with Node.js. Then open a sample, finish a quiz, refresh to confirm history, and play a lesson. Test local uploads with a selectable-text PDF. AI integration requires a valid key.
+Run npm test for account isolation, logout, persistence and file deletion checks. Frontend code and bundled assets are in src. See src/licenses.txt for third-party licenses. The local API is in server.mjs.
