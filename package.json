@@ -2,7 +2,7 @@
   "name": "eduai",
   "private": true,
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs",
     "test": "node --test test.mjs && node build.mjs && node verify.mjs",
     "build": "node build.mjs"
   },

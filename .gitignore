@@ -6,3 +6,4 @@ node_modules/
 *.sqlite*
 dist/
 .openai/hosting.json
+!.env.example
